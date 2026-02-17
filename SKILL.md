@@ -6,94 +6,74 @@ This skill adds long-term memory capability to OpenClaw agents, enabling persist
 
 ## Installation
 
+Copy to OpenClaw skills directory:
 ```bash
-cd openclaw-memory-enhancement
-npm install
+cp -r openclaw-memory-enhancement ~/.openclaw/skills/
 ```
 
-## Usage
+The skill will be automatically discovered by OpenClaw.
 
-### Basic Initialization
+## Quick Start
+
+### Basic Usage
 
 ```javascript
-const { MemoryEnhancementSystem } = require('./src/index');
+const { initializeMemory, rememberPreference, recall } = require('~/.openclaw/skills/memory-enhancement');
 
-const memory = new MemoryEnhancementSystem({
+// Initialize (call once at agent startup)
+await initializeMemory({
   dataDir: '~/.openclaw/data/memory',
   shortTermTTL: 3600000,      // 1 hour
-  mediumTermTTL: 7 * 24 * 3600000,  // 7 days
-  vectorDimension: 384,
-  maxVectorResults: 10
+  mediumTermTTL: 604800000    // 7 days
 });
-
-await memory.initialize();
 ```
 
-### Saving Memories
+### Save User Preferences
 
 ```javascript
-// Save user preference
-await memory.save('user_123', 'preference', '用户喜欢蓝色主题', {
-  source: 'PPT设计讨论',
-  confidence: 0.9
-});
+// Remember a preference
+await rememberPreference('user_123', '喜欢蓝色主题', 'PPT设计讨论');
 
-// Save project context
-await memory.save('user_123', 'project', '正在开发AI助手', {
-  framework: 'OpenClaw',
-  progress: '核心功能完成'
-});
+// Remember project context
+await rememberProject('user_123', 'AI助手开发', '已完成对话模块', '下一步集成Tavily搜索');
 ```
 
-### Retrieving Memories
+### Retrieve Memories
 
 ```javascript
 // Semantic search
-const results = await memory.retrieve('user_123', '设计风格偏好');
+const results = await recall('user_123', '设计风格偏好');
 results.forEach(r => {
   console.log(`[${r.type}] ${r.content} (relevance: ${r.relevance})`);
 });
-
-// Get all user memories
-const allMemories = await memory.getUserMemories('user_123');
 ```
 
-## Memory Tiers
+### Get User Summary
 
-| Tier | Storage | TTL | Use Case |
-|------|---------|-----|----------|
-| Short | In-memory | 1 hour | Current session context |
-| Medium | JSON files | 7 days | Weekly tasks, recent preferences |
-| Long | SQLite + Vectors | Indefinite | User profiles, project history |
+```javascript
+const summary = await getUserSummary('user_123');
+console.log(`Total memories: ${summary.totalMemories}`);
+console.log(`Preferences: ${summary.preferences.length}`);
+console.log(`Projects: ${summary.projects.length}`);
+```
 
-## Supported Types
+### Auto-Learning
 
-- `user_profile` - Basic user information
-- `preference` - User likes/dislikes
-- `habit` - Behavioral patterns
-- `project` - Project history
-- `important_fact` - Key facts to remember
-- `context` - Current task state
+```javascript
+// Automatically extract and save preferences from conversation
+const learned = await learnFromConversation('user_123', '我今天喝了咖啡，不加糖');
+console.log(`Learned ${learned.learned} new memories`);
+```
 
-## API
+## Available Tools
 
-### `save(userId, type, content, metadata)`
-Save a new memory.
-
-### `retrieve(userId, query, options)`
-Search memories with semantic similarity.
-
-### `getUserMemories(userId, type)`
-Get all memories for a user.
-
-### `delete(userId, memoryId)`
-Delete a specific memory.
-
-### `clearExpired()`
-Remove old/expired memories.
-
-### `getStats(userId)`
-Get memory statistics.
+| Tool | Description |
+|------|-------------|
+| `memory_save_preference` | Save a user preference |
+| `memory_save_project` | Save project context |
+| `memory_recall` | Search memories with semantic search |
+| `memory_get_summary` | Get user memory summary |
+| `memory_learn` | Auto-learn from messages |
 
 ## Configuration
 
@@ -101,15 +81,24 @@ Get memory statistics.
 {
   dataDir: '~/.openclaw/data/memory',  // Storage location
   shortTermTTL: 3600000,               // Session memory TTL (ms)
-  mediumTermTTL: 604800000,             // Medium-term TTL (ms)
+  mediumTermTTL: 604800000,            // Medium-term TTL (ms)
   vectorDimension: 384,                 // Embedding dimension
   maxVectorResults: 10                 // Max search results
 }
 ```
 
+## Memory Types
+
+| Type | Tier | Use Case |
+|------|------|----------|
+| `preference` | Medium/Long | User likes/dislikes |
+| `habit` | Medium | Behavioral patterns |
+| `project` | Long | Project history |
+| `important_fact` | Long | Key facts to remember |
+| `context` | Short | Current task state |
+
 ## Files
 
-- `src/index.js` - Main entry point
-- `src/memoryService.js` - Memory management
-- `src/vectorService.js` - Vector similarity search
-- `src/storageService.js` - SQLite storage layer
+- `index.js` - Skill entry point
+- `tools.js` - OpenClaw tool definitions
+- `skill.json` - Skill metadata

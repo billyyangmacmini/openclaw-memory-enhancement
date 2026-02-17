@@ -1,0 +1,14 @@
+{
+  "name": "memory-enhancement",
+  "version": "1.0.0",
+  "description": "Long-term memory system for OpenClaw AI agents. Remembers user preferences, project context, and learns from conversations.",
+  "author": "Yang",
+  "tags": [
+    "memory",
+    "preferences",
+    "context",
+    "learning",
+    "personalization"
+  ],
+  "platforms": ["linux", "macos", "windows"]
+}
